@@ -1,0 +1,11 @@
+# Security headers for the pages. The Worker sets its own on /api and /auth.
+/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+
+# These have a hash of their content in their name, so they never change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

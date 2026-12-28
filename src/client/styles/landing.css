@@ -1,0 +1,351 @@
+/* Front page */
+
+.landing {
+  display: grid;
+  gap: clamp(56px, 9vw, 96px);
+  font-size: 17px;
+}
+.landing h2 {
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.15;
+}
+.landing h3 {
+  font-size: 21px;
+}
+.hero {
+  padding-top: clamp(16px, 3vw, 32px);
+}
+.hero h1 {
+  max-width: 20ch;
+  font-size: clamp(38px, 8vw, 76px);
+  line-height: 0.98;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.hero h1 + p {
+  max-width: 44ch;
+  margin-top: 20px;
+  font-size: clamp(17px, 2.2vw, 20px);
+}
+.hero .actions {
+  margin: 24px 0 0;
+}
+.hero .button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 8px 22px;
+}
+
+/* The table: your side, the net, your friends' side. */
+.table {
+  display: grid;
+  grid-template-columns: 220px 1fr 280px;
+  margin-top: calc(-1 * clamp(16px, 3vw, 40px));
+  padding: 28px 28px 14px;
+  border-radius: 14px;
+  background: var(--table);
+  color: #fff;
+}
+.table h2 {
+  margin-bottom: 12px;
+  font-size: 17px;
+}
+.games > div {
+  display: grid;
+  gap: 8px;
+}
+.games button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px;
+  border: 2px solid transparent;
+  background: rgb(255 255 255 / 0.1);
+  text-align: left;
+}
+.games button:hover {
+  border-color: rgb(255 255 255 / 0.5);
+}
+.games button[aria-pressed='true'] {
+  border-color: var(--ball);
+}
+.table button img {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+}
+.table :focus-visible {
+  outline-color: #fff;
+}
+
+.court {
+  position: relative;
+  min-height: 190px;
+  margin: 0 24px;
+  border-bottom: 4px solid #fff;
+}
+.net {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 44%;
+  border: 2px solid #fff;
+  border-bottom: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 5px, rgb(255 255 255 / 0.55) 5px 6px);
+}
+.ball {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  margin-left: -17px;
+  line-height: 0;
+}
+.plip {
+  position: absolute;
+  bottom: 40px;
+  left: 26%;
+  opacity: 0;
+  font:
+    600 17px Gabarito,
+    system-ui,
+    sans-serif;
+}
+.plip + .plip {
+  left: 76%;
+}
+
+.status-card {
+  display: grid;
+  grid-template-columns: var(--art) 1fr;
+  align-items: center;
+  gap: 2px 14px;
+  --art: 92px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #fff;
+  color: #12241f;
+}
+.status-card .art {
+  grid-row: span 2;
+  width: var(--art);
+  height: var(--art);
+  border: 2px dashed #b7c6bf;
+  border-radius: 6px;
+}
+.status-card .art img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.status-card.live .art {
+  border: 0;
+}
+.status-card p {
+  align-self: end;
+}
+.status-card p span {
+  display: block;
+  font-size: 14px;
+  color: #4a5f58;
+}
+.status-card b {
+  font-weight: 600;
+}
+.status-card .timer {
+  align-self: start;
+  min-height: 21px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.made-up {
+  grid-column: 1 / -1;
+  margin-top: 18px;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 13px;
+}
+
+/* Each hop starts where the last one landed. */
+.hops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  margin-top: 28px;
+  border-top: 0;
+}
+.hops li {
+  position: relative;
+  padding: 92px 28px 0 0;
+}
+.hops li::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 5px;
+  right: -5px;
+  height: 128px;
+  border: 3px dotted var(--ring);
+  border-radius: 50%;
+  clip-path: inset(0 0 50% 0);
+}
+.hops::after,
+.hops li::after {
+  content: '';
+  position: absolute;
+  top: 64px;
+  left: -4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--ring);
+}
+.hops::after {
+  left: auto;
+  right: -12px;
+}
+.hops p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.hops + p {
+  margin-top: 28px;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 40px;
+  list-style: none;
+  margin-top: 24px;
+}
+.checks li {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.checks p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.checks h3 a {
+  text-decoration-color: var(--ring);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.maker {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.connect {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 520px);
+  gap: 24px 56px;
+  align-items: start;
+  scroll-margin-top: 16px;
+}
+.connect > div > * + * {
+  margin-top: 12px;
+}
+.connect .problem:not(:empty) {
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: 8px;
+  background: var(--raised);
+}
+
+@media (max-width: 860px) {
+  .table {
+    grid-template-columns: 1fr;
+    padding: 20px 18px 12px;
+  }
+  .status-card {
+    --art: 64px;
+  }
+  .games > div {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .games button {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 4px;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .court {
+    min-height: 130px;
+    margin: 0 17px 20px;
+  }
+  .hops {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .hops li {
+    padding: 0 0 0 36px;
+  }
+  .hops li::before {
+    top: 14px;
+    bottom: -40px;
+    left: 1px;
+    right: auto;
+    width: 28px;
+    height: auto;
+    clip-path: inset(0 50% 0 0);
+  }
+  .hops li:last-child::before,
+  .hops::after {
+    display: none;
+  }
+  .hops li::after {
+    top: 4px;
+    left: 7px;
+  }
+  .connect {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .checks {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notice {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--raised);
+  text-align: left;
+}
+.notice ul {
+  display: grid;
+  gap: 10px;
+  padding-left: 18px;
+}
+.notice b {
+  font-weight: 600;
+}
+.notice .primary {
+  min-height: 44px;
+}
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.agree input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ring);
+}

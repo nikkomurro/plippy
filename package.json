@@ -1,14 +1,47 @@
 {
-    "name": "plippy",
-    "description": "Shows the Nintendo Switch game you're playing as your Discord status, with no Nintendo login and no PC on",
-    "private": true,
-    "license": "AGPL-3.0-only",
-    "repository": "github:nikkomurro/plippy",
-    "type": "module",
-    "scripts": {
-        "deploy": "wrangler deploy"
-    },
-    "devDependencies": {
-        "wrangler": "4.177.0"
-    }
+  "name": "plippy",
+  "version": "1.0.0",
+  "description": "Shows the Nintendo Switch game you're playing as your Discord status, with no Nintendo login and no PC on",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "repository": "github:nikkomurro/plippy",
+  "homepage": "https://app.plippy.workers.dev",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "prepare": "npm run types",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build:client": "vite build",
+    "types": "wrangler types --strict-vars=false",
+    "format": "prettier --write .",
+    "lint": "prettier --check . && eslint --max-warnings 0",
+    "typecheck": "npm run types && tsc -p src/shared && tsc -p src/worker && tsc -p src/client && tsc -p test && tsc -p test/e2e && tsc",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "wrangler deploy --dry-run --outdir dist/worker && playwright test",
+    "check": "npm run lint && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "hono": "5.0.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-istanbul": "5.1.2",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
 }

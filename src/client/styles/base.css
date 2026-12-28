@@ -1,0 +1,67 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  scrollbar-gutter: stable;
+}
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 1080px;
+  padding: 0 20px 32px;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2,
+h3,
+.brand {
+  font-family: Gabarito, 'Segoe UI', system-ui, sans-serif;
+  text-wrap: balance;
+}
+h1 {
+  font-size: 23px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+h2,
+h3 {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.note {
+  color: var(--muted);
+  font-size: 14px;
+}
+.muted {
+  color: var(--muted);
+}
+a {
+  color: inherit;
+}
+.problem {
+  color: var(--problem);
+}
+.problem:empty,
+.note:empty {
+  display: none;
+}

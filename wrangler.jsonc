@@ -1,24 +1,43 @@
 {
-    "$schema": "node_modules/wrangler/config-schema.json",
-    "name": "app",
-    "main": "worker.mjs",
-    "send_metrics": false,
-    "compatibility_date": "2026-12-01",
-    "workers_dev": true,
-    "preview_urls": false, // no public addresses for older versions
-    "assets": { "directory": "public" },
-    // So nobody can flood Discord through the app or use up Cloudflare's daily allowance with their account.
-    "ratelimits": [
-        { "name": "SIGN_IN_LIMIT", "namespace_id": "1", "simple": { "limit": 20, "period": 60 } }, // per internet address
-        { "name": "ACTION_LIMIT", "namespace_id": "2", "simple": { "limit": 100, "period": 60 } } // per person
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "app",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+
+  "workers_dev": true,
+  // Old versions must not stay reachable on their own addresses.
+  "preview_urls": false,
+
+  "build": { "command": "npm run build:client", "watch_dir": "src/client" },
+  "assets": {
+    "directory": "dist/client",
+    "not_found_handling": "404-page",
+    // Everything else is served as a static file, without starting the Worker.
+    "run_worker_first": ["/api/*", "/auth/*"],
+  },
+
+  // Sent to Discord as part of the User-Agent, which its API rules require.
+  "vars": { "APP_URL": "https://app.plippy.workers.dev" },
+  // README.md explains how to set these.
+  "secrets": { "required": ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DATA_KEY"] },
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "WATCHER", "class_name": "Watcher" },
+      { "name": "MEMBERS", "class_name": "Members" },
     ],
-    "observability": { "enabled": false }, // keep no logs of who does what
-    "triggers": { "crons": ["* * * * *"] },
-    "durable_objects": { "bindings": [
-        { "name": "WATCHER", "class_name": "Watcher" },
-        { "name": "MEMBERS", "class_name": "Members" }
-    ] },
-    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Watcher", "Members"] }],
-    // README.md says how to set these.
-    "secrets": { "required": ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DATA_KEY"] }
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Watcher", "Members"] }],
+  "triggers": { "crons": ["* * * * *"] },
+
+  "ratelimits": [
+    // Sign-ins, per network.
+    { "name": "SIGN_IN_LIMIT", "namespace_id": "1", "simple": { "limit": 20, "period": 60 } },
+    // API requests, per account.
+    { "name": "API_LIMIT", "namespace_id": "2", "simple": { "limit": 100, "period": 60 } },
+  ],
+
+  // Off on purpose: the privacy page promises no logs of who does what.
+  "observability": { "enabled": false },
 }

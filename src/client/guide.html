@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Step by step: the settings on your Switch 2 or Switch, nxapi, and connecting your Discord."
+    />
+    <meta property="og:title" content="Set up Plippy" />
+    <meta
+      property="og:description"
+      content="Step by step: the settings on your Switch 2 or Switch, nxapi, and connecting your Discord."
+    />
+    <title>Setup guide – Plippy</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="./styles/article-page.css" />
+  </head>
+  <body class="page">
+    <header class="site">
+      <a class="brand" href="/"
+        ><img src="./images/logo.svg" alt="" width="36" height="36" />Plippy</a
+      >
+      <nav aria-label="Site">
+        <a href="/guide.html">Guide</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="https://github.com/nikkomurro/plippy">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Set up Plippy</h1>
+      <p>
+        Do this once. You need a Discord account and a Switch user linked to a Nintendo Account.
+      </p>
+
+      <h2 id="switch">1. Change two Switch settings</h2>
+      <p>On the HOME Menu, select your user icon, then <b>User Settings</b>.</p>
+      <table>
+        <tr>
+          <td></td>
+          <th scope="col">Switch 2</th>
+          <th scope="col">Switch</th>
+        </tr>
+        <tr>
+          <th scope="row">Open</th>
+          <td>Friend Functions</td>
+          <td>Friend Settings</td>
+        </tr>
+        <tr>
+          <th scope="row">Turn on</th>
+          <td>Friend Requests</td>
+          <td>Receive Friend Requests</td>
+        </tr>
+        <tr>
+          <th scope="row">Set to all friends</th>
+          <td>Online-Status Display</td>
+          <td>Who do you want to see your online status?</td>
+        </tr>
+      </table>
+
+      <h2 id="nxapi">2. Add your Switch to nxapi</h2>
+      <p>nxapi is a free community project. Its bot sees what you play.</p>
+      <ol>
+        <li>
+          Open
+          <a href="https://nxapi-auth.fancy.org.uk/" target="_blank" rel="noreferrer"
+            >nxapi-auth.fancy.org.uk</a
+          >
+          and sign in.
+        </li>
+        <li>
+          Press <b>Add</b> and enter your friend code. It’s on your Switch user page and starts with
+          SW.
+        </li>
+        <li>Change your Switch nickname to the code nxapi shows. Keep the nxapi page open.</li>
+        <li>Wait a minute, then press <b>Verify</b>.</li>
+        <li>Change your nickname back.</li>
+      </ol>
+      <p class="tip">nxapi never asks for your Nintendo password. If a page does, close it.</p>
+
+      <h2 id="url">3. Get your presence URL</h2>
+      <ol>
+        <li>
+          On nxapi, click your Switch user, then <b>Set up now</b>. Blank page? Reload and try again
+          later.
+        </li>
+        <li>
+          On your Switch, select your user icon, then <b>Add Friend</b>. Accept the bot’s request.
+        </li>
+        <li>On nxapi, copy the <b>presence URL</b>.</li>
+      </ol>
+      <p class="tip">
+        Anyone with this URL can see when you’re online and what you play. nxapi also records your
+        play activity. You can turn that off on its site.
+      </p>
+
+      <h2 id="connect">4. Connect Plippy</h2>
+      <ol>
+        <li><a href="/#connect">Open Plippy</a>, read the notice and sign in with Discord.</li>
+        <li>Paste your presence URL and press <b>Link</b>.</li>
+        <li>Start a game. Discord shows it within a few minutes.</li>
+      </ol>
+      <img
+        src="./images/guide.webp"
+        alt="Plippy showing The Legend of Zelda: Ocarina of Time with a running timer, linked to a Switch."
+        width="400"
+        height="459"
+      />
+      <p>That’s it. You can close the page.</p>
+
+      <h2>Buttons</h2>
+      <ul>
+        <li><b>Stop following</b> hides your games until you turn it back on.</li>
+        <li><b>Pick a game</b> shows a game you choose for 4 hours.</li>
+        <li>
+          <b>Show a different game</b> corrects the name in collections like Nintendo Classics.
+        </li>
+      </ul>
+
+      <h2 id="problems">Problems</h2>
+      <details>
+        <summary>nxapi won’t verify my Switch</summary>
+        <p>
+          Check that your nickname matches the code exactly. Wait another minute and press
+          <b>Verify</b> again. If you left the page, use the new code.
+        </p>
+      </details>
+      <details>
+        <summary>No friend request on my Switch</summary>
+        <p>Turn on friend requests (step 1), then look under <b>Add Friend</b> again.</p>
+      </details>
+      <details>
+        <summary>Plippy says my Switch isn’t sharing its status</summary>
+        <p>
+          Set your online status to show to all friends (step 1), and accept the bot’s friend
+          request.
+        </p>
+      </details>
+      <details>
+        <summary>Plippy says nothing is playing</summary>
+        <p>Connect your Switch to the internet. Nintendo can’t see what you play offline.</p>
+      </details>
+      <details>
+        <summary>Discord doesn’t show my game</summary>
+        <p>
+          In Discord, open User Settings &gt; Activity Privacy and turn on sharing your activity.
+        </p>
+      </details>
+      <details>
+        <summary>My game shows twice</summary>
+        <p>Close other programs that show it, such as nxapi on a PC.</p>
+      </details>
+      <details>
+        <summary>All places are taken</summary>
+        <p>Try again another day. A place frees up when someone leaves.</p>
+      </details>
+      <details>
+        <summary>Plippy asks me to sign in again</summary>
+        <p>Sign in within 7 days to keep your link.</p>
+      </details>
+      <details>
+        <summary>Something else</summary>
+        <p>
+          <a href="https://github.com/nikkomurro/plippy/issues">Tell us on GitHub</a>. It’s public,
+          so leave out your presence URL.
+        </p>
+      </details>
+    </main>
+
+    <footer class="site">
+      <nav aria-label="More">
+        <a href="https://github.com/nikkomurro/plippy/issues">Report a problem</a>
+        <a href="https://github.com/nikkomurro/plippy/security">Report a security problem</a>
+      </nav>
+      <p>Not made or approved by Nintendo, Discord or nxapi.</p>
+    </footer>
+  </body>
+</html>

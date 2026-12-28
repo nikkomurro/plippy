@@ -1,6 +1,0 @@
-/*
-  Content-Security-Policy: default-src 'self'; img-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'self' https://discord.com; frame-ancestors 'none'
-  Cross-Origin-Opener-Policy: same-origin
-  Referrer-Policy: no-referrer
-  Strict-Transport-Security: max-age=31536000
-  X-Content-Type-Options: nosniff

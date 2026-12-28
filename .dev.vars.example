@@ -1,0 +1,8 @@
+# Copy this to .dev.vars and fill it in. Never commit the copy.
+
+# From the Discord Developer Portal, under OAuth2.
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=
+
+# 32 random bytes: node -p "crypto.randomBytes(32).toString('base64')"
+DATA_KEY=

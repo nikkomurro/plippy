@@ -1,0 +1,61 @@
+/* Guide and privacy pages */
+
+.page {
+  max-width: 640px;
+}
+.page main > * + * {
+  margin-top: 14px;
+}
+.page h1 {
+  font-size: 32px;
+}
+.page main h2 {
+  margin-top: 44px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.page details {
+  border-bottom: 1px solid var(--line);
+}
+.page main details + details {
+  margin-top: 0;
+}
+.page summary {
+  padding: 12px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.page details p {
+  padding: 0 0 16px 18px;
+}
+.page :is(ol, ul) {
+  display: grid;
+  gap: 8px;
+  padding-left: 22px;
+}
+.page :is(b, th) {
+  font-weight: 600;
+}
+.page main img {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.page table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.page :is(th, td) {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.page .tip {
+  padding: 12px 16px;
+  border-left: 3px solid var(--ring);
+  background: var(--raised);
+}

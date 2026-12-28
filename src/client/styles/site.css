@@ -1,0 +1,41 @@
+/* Top and bottom of every page */
+
+.site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+header.site {
+  padding: 16px 0;
+  margin-bottom: 16px;
+}
+.site nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+.site nav a {
+  padding: 4px 0;
+  text-decoration: none;
+}
+.site nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  text-decoration: none;
+}
+footer.site {
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
