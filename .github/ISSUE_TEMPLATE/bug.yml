@@ -1,0 +1,24 @@
+name: Something doesn’t work
+description: Tell what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This page is public. Leave out your presence URL.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did Plippy say?
+    validations:
+      required: true
+  - type: dropdown
+    id: console
+    attributes:
+      label: Console
+      options: [Switch 2, Switch]
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari on an iPhone
