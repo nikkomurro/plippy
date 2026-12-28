@@ -1,0 +1,14 @@
+{
+    "name": "plippy",
+    "description": "Shows the Nintendo Switch game you're playing as your Discord status, with no Nintendo login and no PC on",
+    "private": true,
+    "license": "AGPL-3.0-only",
+    "repository": "github:nikkomurro/plippy",
+    "type": "module",
+    "scripts": {
+        "deploy": "wrangler deploy"
+    },
+    "devDependencies": {
+        "wrangler": "4.177.0"
+    }
+}

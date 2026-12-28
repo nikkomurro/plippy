@@ -1,0 +1,24 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "app",
+    "main": "worker.mjs",
+    "send_metrics": false,
+    "compatibility_date": "2026-12-01",
+    "workers_dev": true,
+    "preview_urls": false, // no public addresses for older versions
+    "assets": { "directory": "public" },
+    // So nobody can flood Discord through the app or use up Cloudflare's daily allowance with their account.
+    "ratelimits": [
+        { "name": "SIGN_IN_LIMIT", "namespace_id": "1", "simple": { "limit": 20, "period": 60 } }, // per internet address
+        { "name": "ACTION_LIMIT", "namespace_id": "2", "simple": { "limit": 100, "period": 60 } } // per person
+    ],
+    "observability": { "enabled": false }, // keep no logs of who does what
+    "triggers": { "crons": ["* * * * *"] },
+    "durable_objects": { "bindings": [
+        { "name": "WATCHER", "class_name": "Watcher" },
+        { "name": "MEMBERS", "class_name": "Members" }
+    ] },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Watcher", "Members"] }],
+    // README.md says how to set these.
+    "secrets": { "required": ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DATA_KEY"] }
+}
