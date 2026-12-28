@@ -1,17 +1,22 @@
 const SECOND = 1000;
 
-export const ZELDA = {
+export interface FakeGame {
+  name: string;
+  imageUri: string;
+}
+
+export const ZELDA: FakeGame = {
   name: 'The Legend of Zelda: Ocarina of Time',
   imageUri: 'https://assets.nintendo.com/zelda.jpg',
 };
-export const CLASSICS = {
+export const CLASSICS: FakeGame = {
   name: 'Nintendo 64 – Nintendo Classics',
   imageUri: 'https://assets.nintendo.com/n64.jpg',
 };
 
 interface FakeConsole {
   nickname: string;
-  game: typeof ZELDA | null;
+  game: FakeGame | null;
   startedAt: number | null;
   /** Null stands for now. */
   updatedAt: number | null;

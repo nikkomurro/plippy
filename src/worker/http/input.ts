@@ -37,8 +37,6 @@ export const linkInput = z.object({
     }),
 });
 
-export const membershipInput = z.object({ isOpen: z.boolean() });
-
 export async function readBody<T>(request: HonoRequest, schema: z.ZodType<T>): Promise<T> {
   if (!request.header('Content-Type')?.startsWith('application/json')) {
     throw new ApiError(415, 'unsupported_type', 'Send JSON.');

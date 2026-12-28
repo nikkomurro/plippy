@@ -17,8 +17,12 @@
     "run_worker_first": ["/api/*", "/auth/*"],
   },
 
-  // Sent to Discord as part of the User-Agent, which its API rules require.
-  "vars": { "APP_URL": "https://app.plippy.workers.dev" },
+  "vars": {
+    // Sent to Discord as part of the User-Agent, which its API rules require.
+    "APP_URL": "https://app.plippy.workers.dev",
+    // About half of what Cloudflare's free plan can check every minute.
+    "MAX_PEOPLE": 30,
+  },
   // README.md explains how to set these.
   "secrets": { "required": ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DATA_KEY"] },
 

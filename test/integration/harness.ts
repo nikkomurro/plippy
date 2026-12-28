@@ -10,6 +10,7 @@ import { checkEveryone } from '../../src/worker/scheduled';
 import type { Watcher } from '../../src/worker/watcher/watcher';
 import { createUser, type FakeUser } from '../support/fake-discord';
 import { FakeInternet } from '../support/fake-internet';
+import type { FakeGame } from '../support/fake-nxapi';
 
 export const ORIGIN = 'https://plippy.test';
 export const PRESENCE_ID = 'abcdef0123456789';
@@ -134,6 +135,18 @@ export async function signInWithSwitch(
   expect((await browser.api('PUT', '/link', { url: presenceId })).status).toBe(200);
   return { browser, console };
 }
+
+/** Signs in with a Switch that's in `game`. */
+export async function signInPlaying(user: FakeUser, game: FakeGame): Promise<TestBrowser> {
+  const { browser, console } = await signInWithSwitch(user);
+  console.game = game;
+  await runMinuteCheck();
+  return browser;
+}
+
+/** The IDs of the Watchers of everyone who uses the app. */
+export const listPeople = async (): Promise<string[]> =>
+  env.MEMBERS.get(env.MEMBERS.idFromName('members')).list();
 
 export const getWatcherOf = (browser: TestBrowser): DurableObjectStub<Watcher> =>
   env.WATCHER.get(env.WATCHER.idFromString(browser.session.split('.')[0] ?? ''));

@@ -31,9 +31,9 @@ authRoutes.get('/callback', async (c) => {
     return c.redirect(toProblemPage('cancelled'));
 
   try {
-    const result = await signIn(c.env, code, getRedirectUri(c));
-    if (!result.ok) return c.redirect(toProblemPage(result.refusal));
-    const token = await signSession(c.env.DATA_KEY, result.session);
+    const session = await signIn(c.env, code, getRedirectUri(c));
+    if (!session) return c.redirect(toProblemPage('full'));
+    const token = await signSession(c.env.DATA_KEY, session);
     setCookie(c, SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS);
     return c.redirect('/');
   } catch (error) {

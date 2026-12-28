@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 272 116">
+  <!-- Left controller -->
+  <path d="M46 1H27A26 26 0 0 0 1 27v62a26 26 0 0 0 26 26h19z" fill="#2d2e32"/>
+  <path d="M44 1h3v114h-3z" fill="#38b6e6"/>
+  <circle cx="23" cy="33" r="10.500" fill="#38b6e6"/>
+  <circle cx="23" cy="33" r="9" fill="#151618"/>
+  <circle cx="23" cy="33" r="6.200" fill="#3d3e43"/>
+  <g fill="#4a4b51">
+    <circle cx="23" cy="56.500" r="4"/>
+    <circle cx="23" cy="74.500" r="4"/>
+    <circle cx="14" cy="65.500" r="4"/>
+    <circle cx="32" cy="65.500" r="4"/>
+    <rect x="32" y="12" width="7" height="2" rx="1"/>
+    <rect x="30" y="88" width="6" height="6" rx="1.500"/>
+  </g>
+
+  <!-- Right controller -->
+  <path d="M226 1h19a26 26 0 0 1 26 26v62a26 26 0 0 1-26 26h-19z" fill="#2d2e32"/>
+  <path d="M225 1h3v114h-3z" fill="#ff5a4d"/>
+  <circle cx="249" cy="69" r="10.500" fill="#ff5a4d"/>
+  <circle cx="249" cy="69" r="9" fill="#151618"/>
+  <circle cx="249" cy="69" r="6.200" fill="#3d3e43"/>
+  <g fill="#4a4b51">
+    <circle cx="249" cy="24" r="4"/>
+    <circle cx="249" cy="42" r="4"/>
+    <circle cx="240" cy="33" r="4"/>
+    <circle cx="258" cy="33" r="4"/>
+    <rect x="233" y="12" width="7" height="2" rx="1"/>
+    <rect x="235.500" y="9.500" width="2" height="7" rx="1"/>
+    <circle cx="239" cy="91" r="3"/>
+    <rect x="236" y="98" width="6" height="4.500" rx="1.500"/>
+  </g>
+
+  <!-- Tablet. The page puts the screen's picture on the black part. -->
+  <rect x="47" y="1" width="178" height="114" rx="3" fill="#18191b"/>
+  <rect x="50" y="9" width="172" height="97" fill="#000"/>
+</svg>

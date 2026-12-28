@@ -1,12 +1,6 @@
 /** Gives every test its own copy of the app, with a stand-in for every service it calls. */
 
-import {
-  expect,
-  test as base,
-  type Browser,
-  type BrowserContext,
-  type Page,
-} from '@playwright/test';
+import { expect, test as base, type BrowserContext, type Page } from '@playwright/test';
 import { createTestHarness } from 'wrangler';
 
 import { SECRETS } from '../support/credentials';
@@ -14,7 +8,6 @@ import { createUser, type FakeUser } from '../support/fake-discord';
 import { FakeInternet } from '../support/fake-internet';
 
 export const olive = createUser(1, 'Olive');
-export const amy = createUser(2, 'Amy');
 
 interface App {
   url: string;
@@ -85,14 +78,7 @@ export async function authorizeAs(
 export async function signIn(page: Page, app: App, user: FakeUser): Promise<void> {
   await authorizeAs(page.context(), app, user);
   await page.goto(`${app.url}/#connect`);
-  await page.getByLabel('I’ve read this').check();
-  await page.getByRole('button', { name: 'Sign in with Discord' }).click();
-}
-
-/** Another person, on their own device. */
-export async function openSecondBrowser(browser: Browser): Promise<Page> {
-  const context = await browser.newContext();
-  return context.newPage();
+  await page.getByRole('link', { name: 'Sign in with Discord' }).click();
 }
 
 export { expect };

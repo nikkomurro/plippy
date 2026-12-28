@@ -8,13 +8,13 @@
   gap: 8px 24px;
 }
 header.site {
-  padding: 16px 0;
-  margin-bottom: 16px;
+  padding: 18px 0;
+  margin-bottom: clamp(20px, 4vw, 40px);
 }
 .site nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  gap: 6px clamp(12px, 2vw, 22px);
 }
 .site nav a {
   padding: 4px 0;
@@ -22,19 +22,18 @@ header.site {
 }
 .site nav a:hover {
   text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 24px;
+  gap: 9px;
+  font-size: 19px;
   font-weight: 700;
   text-decoration: none;
 }
 footer.site {
   margin-top: 64px;
-  padding-top: 20px;
+  padding-top: 18px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 14px;

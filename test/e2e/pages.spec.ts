@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
+import { ZELDA } from '../support/fake-nxapi';
 import { expect, olive, signIn, test } from './fixtures';
 
 const PAGES = ['/', '/guide', '/privacy', '/no-such-page'];
@@ -62,13 +63,19 @@ for (const path of PAGES) {
 }
 
 test('the app can be used by everyone, on a small phone too', async ({ app, page }) => {
+  const presenceId = 'abcdef0123456789';
+  app.internet.nxapi.addConsole(presenceId, 'Link').game = ZELDA;
   await page.setViewportSize({ width: 320, height: 640 });
   await signIn(page, app, olive);
-  await expect(page.getByText('Connected to Discord as Olive')).toBeVisible();
-  for (const name of ['Follow my Switch', 'Pick a game', 'People']) {
-    await page.getByRole('tab', { name }).click();
-    await expect(page.getByRole('tabpanel', { name })).toBeVisible();
-    await expectAccessible(page);
-    await expectToFit(page);
-  }
+  await expect(page.getByRole('heading', { name: 'Link your Switch' })).toBeVisible();
+  await expectAccessible(page);
+  await expectToFit(page);
+
+  await page.getByLabel('Presence URL').fill(presenceId);
+  await page.getByRole('button', { name: 'Link', exact: true }).click();
+  await page.getByRole('button', { name: 'Show a different game' }).click();
+  await page.getByLabel('Search for a game').fill('mario kart');
+  await expect(page.getByRole('button', { name: 'Mario Kart World' })).toBeVisible();
+  await expectAccessible(page);
+  await expectToFit(page);
 });

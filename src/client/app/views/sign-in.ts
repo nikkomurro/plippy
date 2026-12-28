@@ -4,7 +4,6 @@ import { byId } from '../dom';
 const PROBLEMS: Record<SignInProblem, string> = {
   busy: 'That’s a lot of tries at once. Wait a minute and try again.',
   cancelled: 'That sign-in didn’t finish. Try again.',
-  closed: 'Plippy isn’t taking new people right now.',
   failed: 'Discord didn’t accept the sign-in. Try again in a minute.',
   full: 'All places are taken. Try again another day.',
 };
@@ -13,7 +12,7 @@ const PROBLEMS: Record<SignInProblem, string> = {
 export function showSignIn(): void {
   byId('signed-in', HTMLElement).hidden = true;
   byId('signed-out', HTMLElement).hidden = false;
-  document.body.classList.remove('app');
+  byId('sign-in', HTMLElement).hidden = false;
 
   const problem = new URLSearchParams(location.search).get('problem');
   byId('sign-in-problem', HTMLElement).textContent = isProblem(problem) ? PROBLEMS[problem] : '';
@@ -25,8 +24,8 @@ export function showSignIn(): void {
 
 export function hideSignIn(): void {
   byId('signed-out', HTMLElement).hidden = true;
+  byId('sign-in', HTMLElement).hidden = true;
   byId('signed-in', HTMLElement).hidden = false;
-  document.body.classList.add('app');
 }
 
 const isProblem = (value: string | null): value is SignInProblem =>

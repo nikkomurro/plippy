@@ -1,4 +1,4 @@
-import type { AccountState, ApiErrorBody, FoundGame, Game, MemberList } from '../../shared/api';
+import type { AccountState, ApiErrorBody, FoundGame, Game } from '../../shared/api';
 
 /** The server turned a request down. The message is meant to be shown. */
 export class ApiRequestError extends Error {
@@ -14,11 +14,10 @@ export class ApiRequestError extends Error {
 
 export const api = {
   getState: (): Promise<AccountState> => request('GET', '/state'),
-  pickGame: (game: Game): Promise<AccountState> => request('PUT', '/game', game),
-  stop: (): Promise<AccountState> => request('POST', '/stop'),
-  follow: (): Promise<AccountState> => request('POST', '/follow'),
   link: (url: string): Promise<AccountState> => request('PUT', '/link', { url }),
   unlink: (): Promise<AccountState> => request('DELETE', '/link'),
+  pause: (): Promise<AccountState> => request('POST', '/pause'),
+  resume: (): Promise<AccountState> => request('POST', '/resume'),
   relabel: (game: Game): Promise<AccountState> => request('PUT', '/label', game),
   undoRelabel: (): Promise<AccountState> => request('DELETE', '/label'),
   signOut: (): Promise<void> => request('DELETE', '/session'),
@@ -26,10 +25,6 @@ export const api = {
 
   searchGames: (query: string): Promise<FoundGame[]> =>
     request('GET', `/games?q=${encodeURIComponent(query)}`),
-
-  getMembers: (): Promise<MemberList> => request('GET', '/members'),
-  setOpen: (isOpen: boolean): Promise<MemberList> => request('PATCH', '/members', { isOpen }),
-  removeMember: (id: string): Promise<MemberList> => request('DELETE', `/members/${id}`),
 };
 
 /** `T` is trusted, because the types in shared/api.ts bind both this client and the server. */

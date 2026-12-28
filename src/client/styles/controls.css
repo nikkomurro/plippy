@@ -1,4 +1,4 @@
-/* Controls */
+/* Buttons and fields */
 
 button,
 input {
@@ -8,41 +8,41 @@ input {
 
 button,
 .button {
-  min-height: 36px;
-  padding: 6px 16px;
+  min-height: 38px;
+  padding: 6px 14px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--raised);
   cursor: pointer;
 }
 .button {
   display: inline-block;
-  color: inherit;
   text-decoration: none;
 }
 :is(button, .button):hover {
-  border-color: var(--ring);
+  border-color: var(--muted);
 }
 button:disabled {
   opacity: 0.6;
   cursor: default;
 }
 :is(button, .button).primary {
-  background: var(--ball);
-  border-color: var(--ball);
-  color: var(--on-ball);
+  border-color: var(--blurple);
+  background: var(--blurple);
+  color: #fff;
   font-weight: 600;
 }
-button.quiet {
-  background: none;
+:is(button, .button).primary:hover {
+  border-color: #4752c4;
+  background: #4752c4;
 }
 
-input:not([type='checkbox']) {
+input {
   width: 100%;
-  min-height: 40px;
-  padding: 8px 12px;
+  min-height: 38px;
+  padding: 6px 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--raised);
 }
 input::placeholder {
@@ -51,6 +51,6 @@ input::placeholder {
 }
 
 :is(button, input, a, summary):focus-visible {
-  outline: 3px solid var(--ring);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

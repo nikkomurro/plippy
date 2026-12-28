@@ -1,0 +1,31 @@
+/* Front page, below the bridge */
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px 64px;
+  margin-top: 56px;
+}
+.columns :is(ol, ul) {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding-left: 20px;
+}
+#connect {
+  scroll-margin-top: 16px;
+}
+#connect .button {
+  margin: 20px 0 12px;
+  padding: 10px 20px;
+}
+#connect .problem {
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .columns {
+    grid-template-columns: 1fr;
+    margin-top: 40px;
+  }
+}

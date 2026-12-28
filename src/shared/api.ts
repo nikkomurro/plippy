@@ -18,41 +18,24 @@ export interface ShownGame extends Game {
   since: number | null;
 }
 
-/** `off`: nothing is shown. `manual`: a game picked by hand. `auto`: whatever the Switch reports. */
-export type Mode = 'off' | 'manual' | 'auto';
-
 export interface AccountState {
   user: string;
-  isOwner: boolean;
   discord: { isConnected: boolean; problem: string };
-  mode: Mode;
-  showing: ShownGame | null;
-  /** When a game picked by hand stops showing. */
-  endsAt: number | null;
-  recentGames: Game[];
   /** The linked Switch, or null before linking one. */
   link: LinkState | null;
+  /** What Discord shows. */
+  showing: ShownGame | null;
 }
 
 export interface LinkState {
   /** The Switch user's nickname. */
   account: string;
+  isPaused: boolean;
   /** What the Switch reports, which differs from `showing` while it's relabelled. */
-  playing: string | null;
+  playing: Game | null;
   isRelabelled: boolean;
   checkedAt: number | null;
   problem: string;
-}
-
-export interface MemberList {
-  isOpen: boolean;
-  capacity: number;
-  members: Member[];
-}
-
-export interface Member {
-  id: string;
-  joinedAt: number;
 }
 
 export interface ApiErrorBody {
@@ -60,4 +43,4 @@ export interface ApiErrorBody {
 }
 
 /** Why a sign-in failed, as passed to the front page in `?problem=`. */
-export type SignInProblem = 'busy' | 'cancelled' | 'closed' | 'failed' | 'full';
+export type SignInProblem = 'busy' | 'cancelled' | 'failed' | 'full';

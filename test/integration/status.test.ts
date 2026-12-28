@@ -11,6 +11,7 @@ import {
   PRESENCE_URL,
   runMinuteCheck,
   signIn,
+  signInPlaying,
   signInWithSwitch,
   START,
   useFreshApp,
@@ -30,7 +31,10 @@ describe('linking a Switch', () => {
 
     const { body } = await browser.api('PUT', '/link', { url: `  ${PRESENCE_URL}  ` });
 
-    expect(body).toMatchObject({ mode: 'auto', link: { account: 'Link', playing: ZELDA.name } });
+    expect(body).toMatchObject({
+      link: { account: 'Link', isPaused: false, playing: { name: ZELDA.name } },
+      showing: { name: ZELDA.name, since: START - HOUR },
+    });
     expect(internet.discord.getActivities(olive)).toEqual([
       expect.objectContaining({
         name: ZELDA.name,
@@ -57,11 +61,9 @@ describe('linking a Switch', () => {
   });
 
   it('can be undone, which clears the status', async () => {
-    const { browser, console } = await signInWithSwitch(olive);
-    console.game = ZELDA;
-    await runMinuteCheck();
+    const browser = await signInPlaying(olive, ZELDA);
     const { body } = await browser.api('DELETE', '/link');
-    expect(body).toMatchObject({ mode: 'off', link: null });
+    expect(body).toMatchObject({ link: null, showing: null });
     expect(internet.discord.getShownNames(olive)).toEqual([]);
   });
 });
@@ -94,7 +96,7 @@ describe('following a Switch', () => {
     console.game = null;
     await runMinuteCheck();
     expect(internet.discord.getShownNames(olive)).toEqual([]);
-    expect((await browser.getState()).mode).toBe('auto');
+    expect((await browser.getState()).link).toMatchObject({ isPaused: false, playing: null });
   });
 
   it('ignores a report that’s hours old, as when a Switch lost its connection', async () => {
@@ -112,13 +114,13 @@ describe('following a Switch', () => {
     expect((await browser.getState()).link?.problem).toContain('Online-Status Display');
   });
 
-  it('can be stopped and started again', async () => {
+  it('can be paused and resumed', async () => {
     const { browser, console } = await signInWithSwitch(olive);
     console.game = ZELDA;
-    await browser.api('POST', '/stop');
+    await browser.api('POST', '/pause');
     await runMinuteCheck();
     expect(internet.discord.getShownNames(olive)).toEqual([]);
-    await browser.api('POST', '/follow');
+    await browser.api('POST', '/resume');
     expect(internet.discord.getShownNames(olive)).toEqual([ZELDA.name]);
   });
 
@@ -179,58 +181,40 @@ describe('when nxapi has problems', () => {
   });
 });
 
-describe('picking a game by hand', () => {
-  it('wins over the Switch for four hours, then goes back to it', async () => {
-    const { browser, console } = await signInWithSwitch(olive);
-    console.game = ZELDA;
-    const { body } = await browser.api('PUT', '/game', PAPER_MARIO);
-    expect(body).toMatchObject({ mode: 'manual', endsAt: START + 4 * HOUR });
-    await runMinuteCheck();
-    expect(internet.discord.getShownNames(olive)).toEqual([PAPER_MARIO.name]);
-
-    passTime(4 * HOUR);
-    await runMinuteCheck();
-    expect(internet.discord.getShownNames(olive)).toEqual([ZELDA.name]);
-  });
-
-  it('works without a Switch, and then clears by itself', async () => {
-    const browser = await signIn(olive);
-    await browser.api('PUT', '/game', PAPER_MARIO);
-    passTime(4 * HOUR);
-    await runMinuteCheck();
-    expect(internet.discord.getShownNames(olive)).toEqual([]);
-    expect(await browser.getState()).toMatchObject({ mode: 'off', recentGames: [PAPER_MARIO] });
-  });
-});
-
 describe('showing a different game', () => {
-  it('lasts until the Switch changes game', async () => {
+  it('happens every time the Switch reports the same one', async () => {
     const { browser, console } = await signInWithSwitch(olive);
     console.game = CLASSICS;
     await runMinuteCheck();
     await browser.api('PUT', '/label', PAPER_MARIO);
-    await runMinuteCheck();
     expect(internet.discord.getShownNames(olive)).toEqual([PAPER_MARIO.name]);
     expect((await browser.getState()).link).toMatchObject({
-      playing: CLASSICS.name,
+      playing: { name: CLASSICS.name },
       isRelabelled: true,
     });
 
     console.game = ZELDA;
     await runMinuteCheck();
     expect(internet.discord.getShownNames(olive)).toEqual([ZELDA.name]);
+    expect((await browser.getState()).link?.isRelabelled).toBe(false);
+
+    console.game = CLASSICS;
+    await runMinuteCheck();
+    expect(internet.discord.getShownNames(olive)).toEqual([PAPER_MARIO.name]);
   });
 
-  it('does nothing while the Switch isn’t followed', async () => {
-    const browser = await signIn(olive);
-    const { body } = await browser.api('PUT', '/label', PAPER_MARIO);
-    expect(body).toMatchObject({ mode: 'off', showing: null, recentGames: [] });
+  it('does nothing while no game is open', async () => {
+    const unlinked = await signIn(olive);
+    expect((await unlinked.api('PUT', '/label', PAPER_MARIO)).body.showing).toBeNull();
+    const { browser, console } = await signInWithSwitch(olive);
+    await browser.api('PUT', '/label', PAPER_MARIO);
+    console.game = CLASSICS;
+    await runMinuteCheck();
+    expect(internet.discord.getShownNames(olive)).toEqual([CLASSICS.name]);
   });
 
   it('can be undone', async () => {
-    const { browser, console } = await signInWithSwitch(olive);
-    console.game = CLASSICS;
-    await runMinuteCheck();
+    const browser = await signInPlaying(olive, CLASSICS);
     await browser.api('PUT', '/label', PAPER_MARIO);
     await browser.api('DELETE', '/label');
     expect(internet.discord.getShownNames(olive)).toEqual([CLASSICS.name]);

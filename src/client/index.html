@@ -6,299 +6,206 @@
     <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
-      content="Your Switch game, seamlessly on Discord. Free. No Nintendo login. No PC."
+      content="Plippy puts your Switch game in your Discord status. Your PC can stay off, and it never asks for your Nintendo login."
     />
     <meta property="og:title" content="Plippy" />
     <meta property="og:image" content="https://app.plippy.workers.dev/card.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       property="og:description"
-      content="Your Switch game, seamlessly on Discord. Free. No Nintendo login. No PC."
+      content="Plippy puts your Switch game in your Discord status."
     />
-    <title>Plippy – your Switch game on Discord</title>
+    <title>Plippy: your Switch game in your Discord status</title>
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
     <link rel="stylesheet" href="./styles/index-page.css" />
     <script src="./app/main.ts" type="module"></script>
-    <script src="./landing/demo.ts" type="module"></script>
   </head>
   <body>
     <header class="site">
       <a class="brand" href="/"
-        ><img src="./images/logo.svg" alt="" width="36" height="36" />Plippy</a
+        ><img src="./images/logo.svg" alt="" width="30" height="30" />Plippy</a
       >
       <nav aria-label="Site">
         <a href="/guide.html">Guide</a>
         <a href="/privacy.html">Privacy</a>
         <a href="https://github.com/nikkomurro/plippy">GitHub</a>
+        <a id="sign-in" href="#connect" hidden>Sign in</a>
       </nav>
     </header>
 
-    <main id="signed-out" class="landing" hidden>
-      <section class="hero">
-        <h1>Your Switch game, seamlessly on Discord</h1>
-        <p>Free. No Nintendo login. No PC.</p>
-        <p class="actions">
-          <a class="button primary" href="/guide.html">Set it up</a>
-          <a class="button" href="#connect">Sign in</a>
-        </p>
-      </section>
+    <main id="signed-out" hidden>
+      <h1>Plippy puts your Switch game in your Discord status</h1>
+      <p class="lead">Your PC can stay off, and it never asks for your Nintendo login.</p>
 
-      <section class="table" aria-label="Try it">
-        <div class="games">
+      <div class="bridge">
+        <section class="side switch-side">
           <h2>You play</h2>
-          <div>
-            <button type="button" aria-pressed="false">
-              <img src="./landing/covers/turnip-kart.svg" alt="" width="44" height="44" />Turnip
-              Kart
-            </button>
-            <button type="button" aria-pressed="false">
-              <img src="./landing/covers/comet-golf.svg" alt="" width="44" height="44" />Comet Golf
-            </button>
-            <button type="button" aria-pressed="false">
-              <img src="./landing/covers/soup-quest.svg" alt="" width="44" height="44" />Soup Quest
-            </button>
+          <div class="console">
+            <div class="screen"><img src="./images/example.svg" alt="A racing game" /></div>
           </div>
+        </section>
+        <div class="arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </div>
-        <div class="court" id="court" aria-hidden="true">
-          <span class="net"></span>
-          <span class="plip">plip</span>
-          <span class="plip">plip</span>
-          <span class="ball"><img src="./images/ball.svg" alt="" width="34" height="34" /></span>
-        </div>
-        <div class="friends">
+        <section class="side discord-side">
           <h2>Friends see</h2>
-          <div class="status-card" id="demo">
-            <span class="art" id="demo-art"></span>
-            <p role="status">
-              <b id="demo-name">Nothing yet</b><span id="demo-platform">Pick a game to serve</span>
-            </p>
-            <span id="demo-timer" class="timer"></span>
+          <div class="profile">
+            <p class="person"><span class="avatar online" aria-hidden="true">Y</span><b>You</b></p>
+            <div class="activity">
+              <p class="label">Playing</p>
+              <div class="cover"><img src="./images/example.svg" alt="" /></div>
+              <p><b>Mario Kart World</b> <span>on Nintendo Switch 2</span></p>
+              <p class="timer">24:07</p>
+            </div>
           </div>
-        </div>
-        <p class="made-up">Demo with made-up games</p>
-      </section>
+        </section>
+      </div>
 
-      <section>
-        <h2>How to set it up</h2>
-        <ol class="hops">
-          <li>
-            <h3>Add nxapi’s bot</h3>
-            <p>It becomes your friend on the Switch and sees what you play.</p>
-          </li>
-          <li>
-            <h3>Sign in with Discord</h3>
-            <p>This lets Plippy change your status.</p>
-          </li>
-          <li>
-            <h3>Paste your presence URL</h3>
-            <p>nxapi gives you this link. Then just play.</p>
-          </li>
-        </ol>
-        <p><a class="button" href="/guide.html">Open the guide</a></p>
-      </section>
+      <div class="columns">
+        <section>
+          <h2>Set it up once</h2>
+          <ol>
+            <li>
+              <b>Get your presence URL.</b> nxapi, a free community service, adds your Switch as a
+              friend and sees what you play. <a href="/guide.html">The guide shows every step</a>.
+            </li>
+            <li>
+              <b>Sign in with Discord and paste the URL.</b> Then start a game. Discord shows it
+              within a few minutes.
+            </li>
+          </ol>
+        </section>
 
-      <section>
-        <h2>Check it yourself</h2>
-        <ul class="checks">
-          <li>
-            <h3><a href="/privacy.html">Privacy</a></h3>
-            <p>What it stores and how to delete it.</p>
-          </li>
-          <li>
-            <h3>
-              <a href="https://github.com/nikkomurro/plippy" target="_blank" rel="noreferrer"
-                >Code</a
-              >
-            </h3>
-            <p>All public on GitHub.</p>
-          </li>
-          <li>
-            <h3>
-              <a
-                href="https://github.com/nikkomurro/plippy#run-your-own"
-                target="_blank"
-                rel="noreferrer"
-                >Run your own</a
-              >
-            </h3>
-            <p>Free on Cloudflare.</p>
-          </li>
-          <li>
-            <h3>
-              <a href="https://github.com/nikkomurro/plippy/issues" target="_blank" rel="noreferrer"
-                >Contact</a
-              >
-            </h3>
-            <p>Ask a question or report a problem.</p>
-          </li>
-        </ul>
-        <p class="maker">
-          A hobby project by
-          <a href="https://github.com/nikkomurro" target="_blank" rel="noreferrer">nikkomurro</a>.
-        </p>
-      </section>
-
-      <section id="connect" class="connect">
-        <div>
-          <h2>Connect your Discord</h2>
-          <p>Get your <a href="/guide.html">presence URL</a> first.</p>
-          <p>Room for 30 people.</p>
-          <p id="sign-in-problem" class="problem" role="alert"></p>
-        </div>
-        <form class="notice" action="/auth/sign-in">
-          <h3>Before you connect</h3>
+        <section id="connect">
+          <h2>Before you sign in</h2>
           <ul>
-            <li><b>Never sees</b> your passwords, email or messages.</li>
-            <li><b>Never reads</b> your friends list, though Discord’s permission covers it.</li>
+            <li>Plippy never sees your passwords, email or messages.</li>
+            <li>Discord’s permission also covers your friends list. Plippy never reads it.</li>
             <li>
-              <b>Stores, encrypted:</b> your Discord name and permission, presence URL and recent
-              games. <a href="/privacy.html">Full list</a>
+              It stores your Discord name and permission, presence URL and current game, encrypted.
+              <a href="/privacy.html">Full list</a>
             </li>
             <li>
-              <b>The person who runs it</b> sees only when you joined. They could see more by
-              changing the app, so only connect if you trust them.
+              The person who runs it can’t look those up, but could change the app so they can. Only
+              sign in if you trust them.
             </li>
-            <li>
-              <b>You may appear online</b> while a game is showing, even if you’re set to Invisible.
-            </li>
-            <li><b>No ads or tracking.</b> Delete everything at any time.</li>
+            <li>You may appear online while a game shows, even if you’re set to Invisible.</li>
           </ul>
-          <label class="agree"><input type="checkbox" required /> I’ve read this</label>
-          <button class="primary" type="submit">Sign in with Discord</button>
-        </form>
-      </section>
+          <p id="sign-in-problem" class="problem" role="alert"></p>
+          <a class="button primary" href="/auth/sign-in">Sign in with Discord</a>
+          <p class="note">Plippy has room for 30 people. You can erase everything at any time.</p>
+        </section>
+      </div>
     </main>
 
     <main id="signed-in" hidden>
-      <header>
-        <p id="discord" class="discord" role="status"></p>
-        <p id="discord-problem" class="problem" role="alert"></p>
-        <a id="discord-again" class="button primary" href="/auth/sign-in" hidden>Sign in again</a>
-
-        <section id="now" class="now" aria-label="Showing on Discord">
-          <div class="cover" id="now-cover"></div>
-          <div class="now-text">
-            <h1 id="now-name"></h1>
-            <p id="now-detail"></p>
-            <p id="now-timer" class="timer"></p>
-            <button id="stop" class="quiet" type="button"></button>
-          </div>
-        </section>
-        <p id="now-note" class="note"></p>
-        <p id="action-problem" class="problem" role="alert"></p>
-      </header>
-
-      <div class="tabs" role="tablist" aria-label="How to choose the game">
-        <button id="tab-follow" role="tab" aria-controls="panel-follow" type="button">
-          Follow my Switch
-        </button>
-        <button id="tab-pick" role="tab" aria-controls="panel-pick" type="button">
-          Pick a game
-        </button>
-        <button id="tab-people" role="tab" aria-controls="panel-people" type="button" hidden>
-          People
-        </button>
+      <div aria-live="polite">
+        <h1 id="summary"></h1>
+        <p id="summary-note" class="lead"></p>
       </div>
 
-      <section id="panel-pick" role="tabpanel" aria-labelledby="tab-pick" hidden>
-        <div id="pick-search"></div>
-      </section>
+      <div class="bridge" id="bridge">
+        <section class="side switch-side" aria-labelledby="switch-title">
+          <h2 id="switch-title"></h2>
+          <div class="console">
+            <div class="screen"><div id="switch-cover" class="cover"></div></div>
+          </div>
 
-      <section id="panel-follow" role="tabpanel" aria-labelledby="tab-follow">
-        <div id="follow-setup">
-          <h2>Link your Switch</h2>
-          <form id="link-form" class="paste">
-            <input
-              id="link-url"
-              type="text"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              aria-label="Presence URL"
-              placeholder="Paste your presence URL"
-            />
-            <button id="link-button" class="primary" type="submit">Link</button>
+          <form id="link-form" hidden>
+            <label for="link-url">Presence URL</label>
+            <div class="field">
+              <input
+                id="link-url"
+                type="text"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="https://nxapi-presence.fancy.org.uk/…"
+              />
+              <button id="link-button" class="primary" type="submit">Link</button>
+            </div>
+            <p id="link-problem" class="problem" role="alert"></p>
+            <p class="note"><a href="/guide.html" target="_blank">How to get your URL</a></p>
           </form>
-          <p id="link-problem" class="problem" role="alert"></p>
 
-          <p class="get-url">
-            <a class="button" href="/guide.html" target="_blank">Get your presence URL</a>
-          </p>
-          <p class="note">Anyone with this URL can see when you’re online and what you play.</p>
+          <div id="linked" hidden>
+            <p id="switch-status"></p>
+            <p id="switch-problem" class="problem"></p>
+            <div class="actions">
+              <button id="resume" class="primary" type="button">Resume</button>
+              <button id="pause" type="button">Pause</button>
+              <button id="relabel-open" type="button">Show a different game</button>
+              <button id="unlink" type="button">Unlink</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path class="running" d="M5 12h14M13 6l6 6-6 6" />
+            <path class="paused" d="M9 6v12M15 6v12" />
+          </svg>
         </div>
 
-        <div id="follow-linked">
-          <h2 id="follow-title"></h2>
-          <p id="follow-status"></p>
-          <p id="follow-problem" class="problem"></p>
-          <div class="actions">
-            <button id="follow-start" class="primary" type="button">Follow my Switch</button>
-            <button id="relabel-open" type="button">Show a different game</button>
-            <button id="relabel-undo" type="button">Undo the change</button>
-            <button id="unlink" class="quiet" type="button">Unlink</button>
-          </div>
-          <div id="relabel" hidden>
-            <p class="note">
-              For collections like Nintendo Classics. Lasts until you open something else.
+        <section class="side discord-side" aria-labelledby="discord-title">
+          <h2 id="discord-title">Your Discord</h2>
+          <div class="profile">
+            <p class="person">
+              <span id="avatar" class="avatar" aria-hidden="true"></span><b id="user"></b>
             </p>
-            <div id="relabel-search"></div>
+            <div id="activity" class="activity">
+              <p class="label">Playing</p>
+              <div id="shown-cover" class="cover"></div>
+              <p><b id="shown-name"></b> <span id="shown-platform"></span></p>
+              <p id="shown-timer" class="timer"></p>
+            </div>
+            <p id="no-activity" class="activity">Not playing anything</p>
           </div>
-        </div>
-      </section>
+          <p id="discord-problem" class="problem" role="alert"></p>
+          <a id="discord-again" class="button primary" href="/auth/sign-in" hidden
+            >Sign in with Discord</a
+          >
+        </section>
+      </div>
+      <p id="action-problem" class="problem" role="alert"></p>
 
-      <section id="panel-people" role="tabpanel" aria-labelledby="tab-people" hidden>
-        <h2>Let others use your app</h2>
-        <p class="muted">Share this link. Nobody can see or change your account.</p>
-        <div class="paste">
-          <input id="app-link" type="text" readonly aria-label="Link to your app" />
-          <button id="app-link-copy" class="primary" type="button">Copy</button>
-        </div>
-        <p id="openness" class="note"></p>
-        <button id="set-open" type="button"></button>
-        <p id="people-problem" class="problem" role="alert"></p>
-
-        <h2 id="people-title"></h2>
-        <ul id="people" class="people"></ul>
-        <p class="note">You only see when people joined. Removing someone deletes their data.</p>
-      </section>
-
-      <footer class="account">
-        <button id="sign-out" class="quiet" type="button">Sign out</button>
-        <button id="erase" class="quiet" type="button">Disconnect and erase my data</button>
-        <p id="account-problem" class="problem" role="alert"></p>
-      </footer>
-    </main>
-
-    <footer class="site">
-      <nav aria-label="More">
-        <a href="https://github.com/nikkomurro/plippy/issues">Report a problem</a>
-        <a href="https://github.com/nikkomurro/plippy/security">Report a security problem</a>
-      </nav>
-      <p>Not made or approved by Nintendo, Discord or nxapi.</p>
-    </footer>
-
-    <p id="offline" class="offline" role="alert" hidden>
-      Can’t reach the app. Your status keeps updating without this page.
-    </p>
-
-    <template id="search-template">
-      <label class="search">
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="8.5" cy="8.5" r="5.5" />
-          <path d="m13 13 4.5 4.5" />
-        </svg>
+      <section id="relabel" hidden>
+        <h2>Show a different game</h2>
+        <p id="relabel-note"></p>
         <input
+          id="search"
           type="search"
           autocomplete="off"
           spellcheck="false"
-          placeholder="What are you playing?"
+          placeholder="Search for a game"
           aria-label="Search for a game"
         />
-      </label>
-      <p class="search-status" role="status"></p>
-      <ul class="tiles"></ul>
-      <button class="as-typed" type="button" hidden></button>
-    </template>
+        <p id="search-status" class="note" role="status"></p>
+        <ul id="results"></ul>
+        <div class="actions">
+          <button id="as-typed" type="button" hidden></button>
+          <button id="relabel-undo" type="button"></button>
+        </div>
+      </section>
+
+      <div class="account">
+        <button id="sign-out" type="button">Sign out</button>
+        <button id="erase" type="button">Disconnect and erase my data</button>
+        <p id="account-problem" class="problem" role="alert"></p>
+      </div>
+    </main>
+
+    <footer class="site">
+      <p>Not made or approved by Nintendo, Discord or nxapi.</p>
+      <nav aria-label="More">
+        <a href="https://github.com/nikkomurro/plippy/issues">Report a problem</a>
+        <a href="https://github.com/nikkomurro">Made by nikkomurro</a>
+      </nav>
+    </footer>
+
+    <p id="offline" class="offline" role="alert" hidden>
+      Can’t reach Plippy. Your status keeps updating without this page.
+    </p>
   </body>
 </html>

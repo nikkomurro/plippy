@@ -1,60 +1,35 @@
-import type { MemberList } from '../shared/api';
-import type { Members, Refusal } from './members/members';
+import type { Members } from './members/members';
 import type { Watcher } from './watcher/watcher';
 
-/** The owner's Watcher has a fixed name. Everyone else's is named after their Discord ID. */
-const OWNER = 'owner';
 const MEMBERS = 'members';
 
-export type Admission = { ok: true; watcherId: string } | { ok: false; refusal: Refusal };
-
-/** Finds people's Watchers, and handles what involves more than one of them. */
+/** Finds people's Watchers, and keeps them in step with the list of who uses the app. */
 export class Accounts {
-  readonly ownerId: string;
-  readonly members: DurableObjectStub<Members>;
+  readonly #members: DurableObjectStub<Members>;
   readonly #watchers: Env['WATCHER'];
 
   constructor(env: Env) {
+    this.#members = env.MEMBERS.get(env.MEMBERS.idFromName(MEMBERS));
     this.#watchers = env.WATCHER;
-    this.members = env.MEMBERS.get(env.MEMBERS.idFromName(MEMBERS));
-    this.ownerId = this.#toWatcherId(OWNER);
   }
 
   getWatcher(watcherId: string): DurableObjectStub<Watcher> {
     return this.#watchers.get(this.#watchers.idFromString(watcherId));
   }
 
-  /** Decides where someone who just signed in belongs. The first person ever owns the app. */
-  async admit(userId: string): Promise<Admission> {
-    const personalId = this.#toWatcherId(userId);
-    const currentOwner = await this.getWatcher(this.ownerId).getUserId();
-    const ownerPersonalId = currentOwner
-      ? this.#toWatcherId(currentOwner)
-      : await this.members.getReservedFor();
-    if (!ownerPersonalId || ownerPersonalId === personalId) {
-      return { ok: true, watcherId: this.ownerId };
-    }
-    const refusal = await this.members.admit(personalId);
-    return refusal ? { ok: false, refusal } : { ok: true, watcherId: personalId };
+  /** Returns the ID of someone's Watcher, or null when they're new and every place is taken. */
+  async admit(userId: string): Promise<string | null> {
+    // Can't be turned back into the Discord ID it's made from.
+    const watcherId = this.#watchers.idFromName(userId).toString();
+    return (await this.#members.admit(watcherId)) ? watcherId : null;
   }
 
-  async removeMember(watcherId: string): Promise<MemberList> {
+  async list(): Promise<string[]> {
+    return this.#members.list();
+  }
+
+  async remove(watcherId: string): Promise<void> {
     await this.getWatcher(watcherId).erase();
-    return this.members.remove(watcherId);
-  }
-
-  /** For when the owner leaves. Nobody would be left to run the app for the others, so all go. */
-  async eraseEveryone(): Promise<void> {
-    const { members } = await this.members.list();
-    await Promise.all(members.map(({ id }) => this.getWatcher(id).erase()));
-    const owner = this.getWatcher(this.ownerId);
-    const userId = await owner.getUserId();
-    if (userId) await this.members.closeAndReserveFor(this.#toWatcherId(userId));
-    await owner.erase();
-  }
-
-  /** Can't be turned back into the name it was made from. */
-  #toWatcherId(name: string): string {
-    return this.#watchers.idFromName(name).toString();
+    await this.#members.remove(watcherId);
   }
 }

@@ -1,9 +1,8 @@
-import type { Game } from '../../shared/api';
 import type { DiscordTokens, DiscordUser } from '../integrations/discord';
 import type { BrowserSession } from './browser-sessions';
-import { OFF, type Presence } from './presence';
+import type { Presence, Relabel } from './presence';
 
-const RECORD_VERSION = 2;
+const RECORD_VERSION = 3;
 
 /** Everything Plippy keeps about one person. It's stored as a single encrypted value. */
 export interface WatcherRecord {
@@ -12,9 +11,7 @@ export interface WatcherRecord {
   sessions: BrowserSession[];
   discord: DiscordConnection;
   link: SwitchLink | null;
-  presence: Presence;
-  recentGames: Game[];
-  /** Since when nothing has been set up, or Discord access has been gone. */
+  /** Since when no Switch has been linked, or Discord access has been gone. */
   unusedSince: number | null;
 }
 
@@ -38,6 +35,9 @@ export interface SwitchLink {
   presenceId: string;
   /** The Switch user's nickname. */
   account: string;
+  relabel: Relabel | null;
+  /** Null while paused. */
+  presence: Presence | null;
 }
 
 export function createRecord(): WatcherRecord {
@@ -47,8 +47,6 @@ export function createRecord(): WatcherRecord {
     sessions: [],
     discord: { tokens: null, posted: null, problem: '' },
     link: null,
-    presence: OFF,
-    recentGames: [],
     unusedSince: null,
   };
 }

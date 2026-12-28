@@ -9,16 +9,21 @@ export interface BrowserSession {
   expiresAt: number;
 }
 
-/** Adds a browser and drops expired ones, or the oldest when there are too many. */
-export async function addSession(
-  sessions: readonly BrowserSession[],
+export async function createSession(
   expiresAt: number,
-  now: number,
-): Promise<{ secret: string; sessions: BrowserSession[] }> {
+): Promise<{ secret: string; session: BrowserSession }> {
   const secret = randomHex(SECRET_BYTES);
-  const added = { secretHash: await sha256Hex(secret), expiresAt };
+  return { secret, session: { secretHash: await sha256Hex(secret), expiresAt } };
+}
+
+/** Adds a browser and drops expired ones, or the oldest when there are too many. */
+export function addSession(
+  sessions: readonly BrowserSession[],
+  added: BrowserSession,
+  now: number,
+): BrowserSession[] {
   const current = sessions.filter((session) => session.expiresAt > now);
-  return { secret, sessions: [added, ...current].slice(0, MAX_BROWSERS) };
+  return [added, ...current].slice(0, MAX_BROWSERS);
 }
 
 export async function hasSession(

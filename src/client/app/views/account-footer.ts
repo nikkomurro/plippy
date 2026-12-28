@@ -1,13 +1,11 @@
-import type { AccountStore } from '../account-store';
 import { api } from '../api-client';
 import { byId, onClick } from '../dom';
 
 const ERASE_WARNING =
-  'This clears your status, disconnects Discord and deletes your link and recent games from the app.';
-const OWNER_WARNING = 'It also removes everyone who joined and stops new people joining.';
+  'This clears your status, disconnects Discord and deletes everything Plippy stores about you.';
 
 /** Signing out, and leaving for good. */
-export function mountAccountFooter(store: AccountStore): void {
+export function mountAccountFooter(): void {
   const problem = byId('account-problem', HTMLElement);
 
   onClick(byId('sign-out', HTMLButtonElement), problem, async () => {
@@ -16,8 +14,7 @@ export function mountAccountFooter(store: AccountStore): void {
   });
 
   onClick(byId('erase', HTMLButtonElement), problem, async () => {
-    const warning = store.state?.isOwner ? `${ERASE_WARNING} ${OWNER_WARNING}` : ERASE_WARNING;
-    if (!confirm(warning)) return;
+    if (!confirm(ERASE_WARNING)) return;
     await api.eraseAccount();
     location.assign('/');
   });

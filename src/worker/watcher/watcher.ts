@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 
-import type { AccountState, Game } from '../../shared/api';
+import type { AccountState, Game, LinkState, ShownGame } from '../../shared/api';
 import { DAY } from '../../shared/time';
 import {
   DiscordClient,
@@ -9,31 +9,25 @@ import {
   type DiscordUser,
 } from '../integrations/discord';
 import { fetchSwitchReport, NxapiError, type SwitchReport } from '../integrations/nxapi';
-import { addSession, hasSession, removeSession } from './browser-sessions';
+import { addSession, createSession, hasSession, removeSession } from './browser-sessions';
 import { EncryptedStore } from './encrypted-store';
 import {
   applyFailure,
   applyReport,
-  endExpiredPick,
+  createRelabel,
   getShownGame,
-  OFF,
-  pickGame,
-  relabelGame,
+  isRelabelled,
   startFollowing,
-  type Following,
+  type Presence,
 } from './presence';
-import { addRecentGame } from './recent-games';
-import { createRecord, parseRecord, type WatcherRecord } from './record';
+import { createRecord, parseRecord, type SwitchLink, type WatcherRecord } from './record';
 import { SerialQueue } from './serial-queue';
 import { StatusPublisher } from './status-publisher';
 
 const KEEP_UNUSED = 7 * DAY;
 
-/** What a Watcher knows about its person. Whether they own the app isn't part of that. */
-export type WatcherState = Omit<AccountState, 'isOwner'>;
-
 /** Expected failures are returned, because errors lose their class on the way out of an object. */
-export type LinkResult = { ok: true; state: WatcherState } | { ok: false; message: string };
+export type LinkResult = { ok: true; state: AccountState } | { ok: false; message: string };
 
 /**
  * Holds everything about one person and keeps their Discord status right. Each person has their own
@@ -54,70 +48,35 @@ export class Watcher extends DurableObject<Env> {
     this.#discord = new DiscordClient(env);
     this.#publisher = new StatusPublisher(this.#discord, env.DISCORD_CLIENT_ID, () => this.#save());
     // If the record can't be read, this fails and so does every call. Starting empty instead would
-    // make the owner's Watcher look unclaimed, and the next person to sign in would own the app.
+    // overwrite data that may only need the right key.
     void ctx.blockConcurrencyWhile(async () => {
       const json = await this.#store.load();
       if (json !== null) this.#record = parseRecord(json);
     });
   }
 
-  getState(): WatcherState {
-    const { user, discord, link, presence, recentGames } = this.#record;
-    const following = presence.mode === 'auto' ? presence : null;
+  getState(): AccountState {
+    const { user, discord, link } = this.#record;
     return {
       user: user?.name ?? '',
       discord: { isConnected: discord.tokens !== null, problem: discord.problem },
-      mode: presence.mode,
-      showing: getShownGame(presence),
-      endsAt: presence.mode === 'manual' ? presence.endsAt : null,
-      recentGames,
-      link: link && {
-        account: link.account,
-        playing: following?.reported?.name ?? null,
-        isRelabelled: Boolean(following?.relabel),
-        checkedAt: following?.checkedAt ?? null,
-        problem: following?.problem ?? '',
-      },
+      link: link && toLinkState(link),
+      showing: getGameToShow(this.#record),
     };
-  }
-
-  getUserId(): string | null {
-    return this.#record.user?.id ?? null;
   }
 
   /** Runs every minute. Returns false once this has gone unused for so long that it should go. */
   async check(): Promise<boolean> {
-    // Before the first sign-in there's nothing to check, and nothing worth storing.
+    // They're only just signing in or leaving. Saving now would leave something behind.
     if (!this.#record.user) return true;
     await this.#change(async (record) => {
-      const isUnused = !record.discord.tokens || (!record.link && record.presence.mode === 'off');
+      const { link } = record;
+      const isUnused = !record.discord.tokens || !link;
       record.unusedSince = isUnused ? (record.unusedSince ?? Date.now()) : null;
-      if (!record.discord.tokens) return;
-
-      record.presence = endExpiredPick(record.presence, record.link !== null, Date.now());
-      if (record.presence.mode === 'auto') await this.#lookAtSwitch(record, record.presence);
+      if (record.discord.tokens && link?.presence) await this.#lookAtSwitch(link, link.presence);
     });
     const { unusedSince } = this.#record;
     return unusedSince === null || Date.now() - unusedSince < KEEP_UNUSED;
-  }
-
-  pickGame(game: Game): Promise<WatcherState> {
-    return this.#change((record) => {
-      record.presence = pickGame(game, Date.now());
-      record.recentGames = addRecentGame(record.recentGames, game);
-    });
-  }
-
-  stop(): Promise<WatcherState> {
-    return this.#change((record) => {
-      record.presence = OFF;
-    });
-  }
-
-  follow(): Promise<WatcherState> {
-    return this.#change(async (record) => {
-      if (record.link) await this.#lookAtSwitch(record, startFollowing(Date.now()));
-    });
   }
 
   async link(presenceId: string): Promise<LinkResult> {
@@ -130,25 +89,41 @@ export class Watcher extends DurableObject<Env> {
     }
     const state = await this.#change((record) => {
       const now = Date.now();
-      record.link = { presenceId, account: report.account };
-      record.presence = applyReport(startFollowing(now), report, now);
+      record.link = {
+        presenceId,
+        account: report.account,
+        relabel: null,
+        presence: applyReport(startFollowing(now), report, now),
+      };
     });
     return { ok: true, state };
   }
 
-  unlink(): Promise<WatcherState> {
+  unlink(): Promise<AccountState> {
     return this.#change((record) => {
       record.link = null;
-      if (record.presence.mode === 'auto') record.presence = OFF;
     });
   }
 
-  /** Shows another game's name while the Switch stays in this one. Null undoes that. */
-  relabel(game: Game | null): Promise<WatcherState> {
-    return this.#change((record) => {
-      if (record.presence.mode !== 'auto') return;
-      record.presence = relabelGame(record.presence, game);
-      if (game) record.recentGames = addRecentGame(record.recentGames, game);
+  pause(): Promise<AccountState> {
+    return this.#change(({ link }) => {
+      if (link) link.presence = null;
+    });
+  }
+
+  resume(): Promise<AccountState> {
+    return this.#change(async ({ link }) => {
+      if (link) await this.#lookAtSwitch(link, startFollowing(Date.now()));
+    });
+  }
+
+  /** Shows another game whenever the Switch reports the current one. Null undoes that. */
+  relabel(game: Game | null): Promise<AccountState> {
+    return this.#change(({ link }) => {
+      if (!link) return;
+      const reported = link.presence?.reported;
+      if (!game) link.relabel = null;
+      else if (reported) link.relabel = createRelabel(reported, game);
     });
   }
 
@@ -156,19 +131,12 @@ export class Watcher extends DurableObject<Env> {
     return hasSession(this.#record.sessions, secret, Date.now());
   }
 
-  /** Returns the secret that keeps this browser signed in, or null if this is someone else's. */
-  async signIn(
-    user: DiscordUser,
-    tokens: DiscordTokens,
-    expiresAt: number,
-  ): Promise<string | null> {
-    let secret: string | null = null;
-    await this.#change(async (record) => {
-      if (record.user && record.user.id !== user.id) return;
-      const added = await addSession(record.sessions, expiresAt, Date.now());
-      secret = added.secret;
+  /** Returns the secret that keeps this browser signed in. */
+  async signIn(user: DiscordUser, tokens: DiscordTokens, expiresAt: number): Promise<string> {
+    const { secret, session } = await createSession(expiresAt);
+    await this.#change((record) => {
       record.user = user;
-      record.sessions = added.sessions;
+      record.sessions = addSession(record.sessions, session, Date.now());
       record.discord.tokens = tokens;
       record.unusedSince = null;
     });
@@ -193,11 +161,11 @@ export class Watcher extends DurableObject<Env> {
   }
 
   /** Makes a change, then brings Discord in line with it and saves. */
-  #change(apply: (record: WatcherRecord) => void | Promise<void>): Promise<WatcherState> {
+  #change(apply: (record: WatcherRecord) => void | Promise<void>): Promise<AccountState> {
     return this.#queue.run(async () => {
       try {
         await apply(this.#record);
-        await this.#publisher.publish(this.#record.discord, getShownGame(this.#record.presence));
+        await this.#publisher.publish(this.#record.discord, getGameToShow(this.#record));
       } finally {
         await this.#save();
       }
@@ -205,15 +173,15 @@ export class Watcher extends DurableObject<Env> {
     });
   }
 
-  async #lookAtSwitch(record: WatcherRecord, presence: Following): Promise<void> {
-    record.presence = presence;
-    if (!record.link || Date.now() < presence.retryAt) return;
+  async #lookAtSwitch(link: SwitchLink, presence: Presence): Promise<void> {
+    link.presence = presence;
+    if (Date.now() < presence.retryAt) return;
     try {
-      const report = await fetchSwitchReport(record.link.presenceId);
-      record.presence = applyReport(presence, report, Date.now());
+      const report = await fetchSwitchReport(link.presenceId);
+      link.presence = applyReport(presence, report, Date.now());
     } catch (error) {
       if (!(error instanceof NxapiError)) throw error;
-      record.presence = applyFailure(presence, error, Date.now());
+      link.presence = applyFailure(presence, error, Date.now());
     }
   }
 
@@ -230,4 +198,19 @@ export class Watcher extends DurableObject<Env> {
   #save(): Promise<void> {
     return this.#store.save(JSON.stringify(this.#record));
   }
+}
+
+const getGameToShow = ({ link }: WatcherRecord): ShownGame | null =>
+  link && getShownGame(link.presence?.reported ?? null, link.relabel);
+
+function toLinkState({ account, relabel, presence }: SwitchLink): LinkState {
+  const reported = presence?.reported ?? null;
+  return {
+    account,
+    isPaused: presence === null,
+    playing: reported && { name: reported.name, image: reported.image },
+    isRelabelled: isRelabelled(reported, relabel),
+    checkedAt: presence?.checkedAt ?? null,
+    problem: presence?.problem ?? '',
+  };
 }

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <path d="M0 0h320v110H0z" fill="#8fd3f4"/>
+  <circle cx="232" cy="44" r="16" fill="#fff4c9"/>
+  <path d="M34 48h44a9 9 0 0 0 0-18 14 14 0 0 0-27-3 11 11 0 0 0-17 21z" fill="#fff"/>
+  <path d="M0 96 48 66l40 24 46-38 52 42 44-26 90 34v30H0z" fill="#5a9fc4"/>
+  <path d="M0 104c60-18 110-8 160-6s110-14 160 2v80H0z" fill="#69b65b"/>
+
+  <!-- Road -->
+  <path d="M152 99h14l92 81H50z" fill="#4c4f57"/>
+  <path d="M152 99h1.500L62 180H50zM166 99h-1.500L246 180h12z" fill="#fff"/>
+  <path d="M158 104h2l1 9h-4zM156.500 120h5l2 15h-9zM153.500 145h11l4 35h-19z" fill="#ffd23f"/>
+
+  <!-- Finish -->
+  <path d="M112 62h4v50h-4zM202 62h4v50h-4z" fill="#33363d"/>
+  <path d="M112 62h94v14h-94z" fill="#fff"/>
+  <path d="M112 62h7v7h-7zM126 62h7v7h-7zM140 62h7v7h-7zM154 62h7v7h-7zM168 62h7v7h-7zM182 62h7v7h-7zM196 62h7v7h-7zM119 69h7v7h-7zM133 69h7v7h-7zM147 69h7v7h-7zM161 69h7v7h-7zM175 69h7v7h-7zM189 69h7v7h-7z" fill="#22242a"/>
+
+  <!-- Trees -->
+  <path d="M19 128h5v14h-5zM291 122h5v14h-5zM268 112h4v9h-4z" fill="#7a5236"/>
+  <circle cx="21.500" cy="118" r="14" fill="#3f8f45"/>
+  <circle cx="293.500" cy="112" r="14" fill="#3f8f45"/>
+  <circle cx="270" cy="105" r="9" fill="#3f8f45"/>
+</svg>

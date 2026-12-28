@@ -6,7 +6,6 @@ import { expect, it } from 'vitest';
 import { ZELDA } from '../support/fake-nxapi';
 import {
   amy,
-  bob,
   getWatcherOf,
   internet,
   olive,
@@ -19,17 +18,16 @@ import {
 
 useFreshApp();
 
-it('keeps the owner’s place and everyone else’s status when the owner’s data can’t be read', async () => {
-  const owner = await signIn(olive);
+it('keeps everyone else’s status going when one person’s data can’t be read', async () => {
+  const olives = await signIn(olive);
   const { console } = await signInWithSwitch(amy);
-  await runInDurableObject(getWatcherOf(owner), (_watcher, { storage }) => {
+  await runInDurableObject(getWatcherOf(olives), (_watcher, { storage }) => {
     storage.kv.put('data', { iv: new Uint8Array(12), data: new ArrayBuffer(64) });
   });
   await abortAllDurableObjects();
 
-  expect((await owner.api('GET', '/state')).status).toBe(500);
-  expect(await new TestBrowser().signIn(bob)).toBe('/?problem=failed');
-  expect(internet.discord.hasGrant(bob)).toBe(false);
+  expect((await olives.api('GET', '/state')).status).toBe(500);
+  expect(await new TestBrowser().signIn(olive)).toBe('/?problem=failed');
 
   console.game = ZELDA;
   await runMinuteCheck();

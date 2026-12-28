@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ApiErrorBody } from '../../src/shared/api';
 import { randomHex } from '../../src/worker/security/bytes';
+import { CLASSICS } from '../support/fake-nxapi';
 import {
   amy,
   bob,
@@ -14,6 +15,7 @@ import {
   ORIGIN,
   PRESENCE_URL,
   signIn,
+  signInPlaying,
   TestBrowser,
   useFreshApp,
 } from './harness';
@@ -21,17 +23,14 @@ import {
 useFreshApp();
 
 const EVERY_CHANGE = [
-  ['PUT', '/game'],
-  ['POST', '/stop'],
-  ['POST', '/follow'],
   ['PUT', '/link'],
   ['DELETE', '/link'],
+  ['POST', '/pause'],
+  ['POST', '/resume'],
   ['PUT', '/label'],
   ['DELETE', '/label'],
   ['DELETE', '/session'],
   ['DELETE', '/account'],
-  ['PATCH', '/members'],
-  ['DELETE', '/members/x'],
 ] as const;
 
 describe('sessions', () => {
@@ -46,12 +45,12 @@ describe('sessions', () => {
   });
 
   it('can’t be made up from someone else’s', async () => {
-    const owner = await signIn(olive);
+    const victim = await signIn(olive);
     const member = await signIn(amy);
-    const [ownerId = ''] = owner.session.split('.');
+    const [victimId = ''] = victim.session.split('.');
     const [memberId = '', secret = '', signature = ''] = member.session.split('.');
     const forgeries = [
-      `${ownerId}.${secret}.${signature}`,
+      `${victimId}.${secret}.${signature}`,
       `${memberId}.${secret}`,
       `${memberId}.${secret}.`,
       `${memberId}..${signature}`,
@@ -59,7 +58,7 @@ describe('sessions', () => {
       `${memberId}.${secret}.${signature}0`,
       member.session.toUpperCase(),
       secret,
-      `owner.${secret}.${signature}`,
+      `${olive.id}.${secret}.${signature}`,
       '',
     ];
     for (const forgery of forgeries) {
@@ -118,7 +117,7 @@ describe('other websites', () => {
 
   it('can’t make changes with a link', async () => {
     const browser = await signIn(olive);
-    for (const path of ['/stop', '/follow', '/link', '/account', '/session', '/game']) {
+    for (const path of ['/pause', '/resume', '/link', '/label', '/account', '/session']) {
       expect((await browser.fetch(`/api${path}`)).status).toBe(404);
     }
     expect((await browser.getState()).user).toBe('Olive');
@@ -130,7 +129,7 @@ describe('other websites', () => {
     const responses = [
       await browser.fetch('/api/state', { headers }),
       await browser.fetch('/api/nothing', { headers }),
-      await browser.fetch('/api/stop', { method: 'POST', headers }),
+      await browser.fetch('/api/pause', { method: 'POST', headers }),
       await new TestBrowser().fetch('/api/state', { headers }),
       await browser.fetch('/auth/sign-in', { headers }),
     ];
@@ -181,7 +180,7 @@ describe('links', () => {
 
 describe('input', () => {
   it('can’t put just any picture on a profile', async () => {
-    const browser = await signIn(olive);
+    const browser = await signInPlaying(olive, CLASSICS);
     for (const image of [
       'https://evil.example/track.gif',
       'https://nintendo.com.evil.example/x.jpg',
@@ -189,21 +188,26 @@ describe('input', () => {
       `https://assets.nintendo.com/${'x'.repeat(500)}`,
       { toString: 'x' },
     ]) {
-      await browser.api('PUT', '/game', { name: 'Zelda', image });
-      expect(internet.discord.getActivities(olive)[0]?.assets).toBeUndefined();
+      await browser.api('PUT', '/label', { name: 'Zelda', image });
+      expect(internet.discord.getActivities(olive)).toEqual([
+        expect.objectContaining({
+          name: 'Zelda',
+          assets: { large_image: CLASSICS.imageUri, large_text: 'Zelda' },
+        }),
+      ]);
     }
   });
 
   it('is cut to what Discord accepts', async () => {
-    const browser = await signIn(olive);
-    await browser.api('PUT', '/game', { name: 'x'.repeat(4000), image: null });
+    const browser = await signInPlaying(olive, CLASSICS);
+    await browser.api('PUT', '/label', { name: 'x'.repeat(4000), image: null });
     expect(internet.discord.getShownNames(olive)).toEqual(['x'.repeat(128)]);
   });
 
   it('is refused with a plain explanation when it makes no sense', async () => {
     const browser = await signIn(olive);
     const bodies = ['', 'null', '[]', '1', '{bad', '{}', '{"name":{}}', '{"url":["a"]}'];
-    for (const path of ['/game', '/link', '/label']) {
+    for (const path of ['/link', '/label']) {
       for (const body of bodies) {
         const response = await browser.fetch(`/api${path}`, {
           method: 'PUT',
@@ -219,7 +223,7 @@ describe('input', () => {
 
   it('has to be JSON, which other sites can’t send without permission', async () => {
     const browser = await signIn(olive);
-    const response = await browser.fetch('/api/game', {
+    const response = await browser.fetch('/api/label', {
       method: 'PUT',
       headers: { Origin: ORIGIN, 'Content-Type': 'text/plain' },
       body: '{"name":"Zelda","image":null}',
@@ -229,7 +233,7 @@ describe('input', () => {
 
   it('is refused when it’s huge', async () => {
     const browser = await signIn(olive);
-    const { status } = await browser.api('PUT', '/game', { name: 'x'.repeat(10_000), image: null });
+    const { status } = await browser.api('PUT', '/label', { name: 'x'.repeat(10_000) });
     expect(status).toBe(413);
   });
 });
@@ -260,7 +264,7 @@ describe('floods', () => {
   });
 
   it('from one person stop before Discord, and leave others alone', async () => {
-    await signIn(olive);
+    await signInPlaying(bob, CLASSICS);
     const limit = new CountingLimit(3);
     const attacker = new TestBrowser({ API_LIMIT: limit });
     await attacker.signIn(bob);
@@ -268,7 +272,7 @@ describe('floods', () => {
     const statuses: number[] = [];
     for (let i = 0; i < 10; i++) {
       const game = { name: `Game ${String(i)}`, image: null };
-      statuses.push((await attacker.api('PUT', '/game', game)).status);
+      statuses.push((await attacker.api('PUT', '/label', game)).status);
     }
     expect(statuses).toEqual([200, 200, 200, 429, 429, 429, 429, 429, 429, 429]);
     expect(internet.discord.calls).toHaveLength(callsBefore + 3);

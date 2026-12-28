@@ -133,8 +133,9 @@ export class FakeDiscord {
       return Response.json({ error: 'invalid_client' }, { status: 401 });
     }
     if (path === '/oauth2/token/revoke') {
-      const token = form.get('token');
-      this.#grants = this.#grants.filter(({ refresh }) => refresh !== token);
+      const revoked = this.#grants.find(({ refresh }) => refresh === form.get('token'));
+      // Discord also ends every other token this person gave the app.
+      this.#grants = this.#grants.filter(({ user }) => user.id !== revoked?.user.id);
       return Response.json({});
     }
     const user = this.#redeem(form);

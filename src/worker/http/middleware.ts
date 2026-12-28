@@ -67,13 +67,6 @@ export const requireSession = defineMiddleware<AppEnv>(async (c, next) => {
   await next();
 });
 
-export const requireOwner = defineMiddleware<AppEnv>(async (c, next) => {
-  if (c.var.session.watcherId !== c.var.accounts.ownerId) {
-    throw new ApiError(403, 'not_owner', 'Only the owner can do that.');
-  }
-  await next();
-});
-
 /** Counted by network, because there's no account to count by yet. */
 export const limitSignIns = defineMiddleware<AppEnv>(async (c, next) => {
   const network = toNetwork(c.req.header('CF-Connecting-IP') ?? '');

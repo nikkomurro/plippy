@@ -1,33 +1,30 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  describeLink,
-  describeOpenness,
-  describeShowing,
-  describeWhatsNext,
+  describePlatform,
+  describeSwitch,
   formatElapsed,
+  summarize,
 } from '../../src/client/app/format';
 import type { AccountState, LinkState } from '../../src/shared/api';
 import { HOUR, MINUTE, SECOND } from '../../src/shared/time';
 
+const ZELDA = { name: 'Zelda', image: null };
+const showing = { ...ZELDA, platform: 'Nintendo Switch 2', since: 0 };
 const link: LinkState = {
   account: 'Link',
+  isPaused: false,
   playing: null,
   isRelabelled: false,
   checkedAt: 0,
   problem: '',
 };
-const off: AccountState = {
+const ready: AccountState = {
   user: 'Amy',
-  isOwner: false,
   discord: { isConnected: true, problem: '' },
-  mode: 'off',
+  link,
   showing: null,
-  endsAt: null,
-  recentGames: [],
-  link: null,
 };
-const showing = { name: 'Zelda', image: null, platform: 'Nintendo Switch 2', since: 0 };
 
 describe('formatElapsed', () => {
   it.each([
@@ -41,43 +38,45 @@ describe('formatElapsed', () => {
   });
 });
 
-describe('describeShowing', () => {
-  it('says where the game runs, or what to do next', () => {
-    expect(describeShowing({ ...off, showing })).toBe('on Nintendo Switch 2');
-    expect(describeShowing({ ...off, showing: { ...showing, details: 'Story' } })).toBe(
-      'Story, on Nintendo Switch 2',
-    );
-    expect(describeShowing({ ...off, mode: 'auto', link })).toContain('Start a game');
-    expect(describeShowing({ ...off, link })).toContain('Follow your Switch');
-    expect(describeShowing(off)).toContain('Link your Switch');
+describe('summarize', () => {
+  const problem = 'Down';
+  const isPaused = true;
+
+  it.each<[string, AccountState]>([
+    ['Link your Switch', { ...ready, link: null }],
+    ['Ready when you are', ready],
+    ['Discord shows what you’re playing', { ...ready, showing }],
+    ['Paused', { ...ready, link: { ...link, isPaused } }],
+    ['Can’t see your Switch', { ...ready, link: { ...link, problem } }],
+    ['Discord isn’t taking updates', { ...ready, discord: { isConnected: true, problem } }],
+    ['Sign in to Discord again', { ...ready, discord: { isConnected: false, problem } }],
+  ])('says “%s”', (title, state) => {
+    expect(summarize(state).title).toBe(title);
+  });
+
+  it('still says a game shows through a short outage of nxapi', () => {
+    const state = { ...ready, showing, link: { ...link, problem } };
+    expect(summarize(state).title).toBe('Discord shows what you’re playing');
   });
 });
 
-describe('describeWhatsNext', () => {
-  it('says when a game picked by hand ends', () => {
-    const picked: AccountState = { ...off, mode: 'manual', endsAt: 0 };
-    expect(describeWhatsNext(off)).toBe('');
-    expect(describeWhatsNext({ ...off, mode: 'auto' })).toContain('keeps updating');
-    expect(describeWhatsNext(picked)).toContain('clears by itself');
-    expect(describeWhatsNext({ ...picked, link })).toContain('goes back to following');
-  });
-});
-
-describe('describeLink', () => {
+describe('describeSwitch', () => {
   it('says what the Switch is doing and when that was checked', () => {
-    const playing = { ...link, playing: 'Zelda' };
-    expect(describeLink(link, false, 0)).toBe('Not following it right now.');
-    expect(describeLink({ ...link, checkedAt: null }, true, 0)).toBe('Checking your Switch…');
-    expect(describeLink(link, true, 0)).toBe('It isn’t in a game. Checked just now.');
-    expect(describeLink(playing, true, 3 * MINUTE)).toBe('It’s playing Zelda. Checked 3 min ago.');
+    const playing = { ...link, playing: ZELDA };
+    expect(describeSwitch({ ...link, isPaused: true }, 0)).toBe('Not checking while paused.');
+    expect(describeSwitch({ ...link, checkedAt: null }, 0)).toBe('Checking your Switch…');
+    expect(describeSwitch(link, 0)).toBe('No game open. Checked just now.');
+    expect(describeSwitch(playing, 3 * MINUTE)).toBe('Playing Zelda. Checked 3 min ago.');
+  });
+
+  it('doesn’t claim that no game is open when nobody can tell', () => {
+    expect(describeSwitch({ ...link, problem: 'Down' }, 0)).toBe('');
   });
 });
 
-describe('describeOpenness', () => {
-  it('says whether anyone new can join', () => {
-    const members = [{ id: 'x', joinedAt: 0 }];
-    expect(describeOpenness({ isOpen: false, capacity: 1, members })).toContain('Nobody new');
-    expect(describeOpenness({ isOpen: true, capacity: 1, members })).toContain('All places');
-    expect(describeOpenness({ isOpen: true, capacity: 2, members })).toContain('all 2 places');
+describe('describePlatform', () => {
+  it('has the details a game reports, if any', () => {
+    expect(describePlatform(showing)).toBe('on Nintendo Switch 2');
+    expect(describePlatform({ ...showing, details: 'Story' })).toBe('Story, on Nintendo Switch 2');
   });
 });

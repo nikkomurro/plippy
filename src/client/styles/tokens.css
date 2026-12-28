@@ -1,35 +1,31 @@
-/* A ping-pong table: green, white lines, and an orange ball that marks whatever is live or
-   can be pressed. Red is only for problems. */
-@font-face {
-  font-family: Gabarito;
-  src: url(../fonts/gabarito.woff2) format('woff2');
-  font-weight: 400 900;
-  font-display: swap;
-}
-
+/* The page stays out of the way. The Switch's half of the bridge is the light grey of its HOME
+   Menu, and the other half is Discord's dark grey, whatever the page's own colours are. */
 :root {
-  --bg: #edf2ef;
+  --bg: #ffffff;
   --raised: #ffffff;
-  --ink: #12241f;
-  --muted: #4a5f58;
-  --line: #c5d1cb;
-  --table: #0e5a4b;
-  --ball: #ff8f1c;
-  --on-ball: #1d1204;
-  --ring: #cf6500;
-  --problem: #b3301b;
-  --blank: #d3ddd8;
+  --ink: #1c1d20;
+  --muted: #5b5e66;
+  --line: #d5d6db;
+  --problem: #b3261e;
+  --blank: #d5d6db;
+
+  --switch: #ebebeb;
+  --discord: #313338;
+  --blurple: #5865f2;
+  --focus: #5865f2;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1c18;
-    --raised: #192b25;
-    --ink: #eaf3ef;
-    --muted: #a0b5ad;
-    --line: #34493f;
-    --ring: #ff9d3a;
-    --problem: #ff9583;
-    --blank: #2a3e37;
+    --bg: #161719;
+    --raised: #232428;
+    --ink: #f0f0f2;
+    --muted: #a5a8b0;
+    --line: #3a3c42;
+    --problem: #ff9b92;
+    --blank: #3a3c42;
+
+    --switch: #d3d4d7;
+    --focus: #9aa3ff;
   }
 }

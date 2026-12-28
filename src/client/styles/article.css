@@ -6,13 +6,8 @@
 .page main > * + * {
   margin-top: 14px;
 }
-.page h1 {
-  font-size: 32px;
-}
 .page main h2 {
-  margin-top: 44px;
-  font-size: 24px;
-  line-height: 1.2;
+  margin-top: 40px;
 }
 .page details {
   border-bottom: 1px solid var(--line);
@@ -36,14 +31,6 @@
 .page :is(b, th) {
   font-weight: 600;
 }
-.page main img {
-  display: block;
-  width: 100%;
-  max-width: 400px;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
 .page table {
   width: 100%;
   border-collapse: collapse;
@@ -56,6 +43,6 @@
 }
 .page .tip {
   padding: 12px 16px;
-  border-left: 3px solid var(--ring);
-  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
