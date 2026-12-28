@@ -27,10 +27,10 @@ flowchart LR
 | `src/shared`              | The types of the JSON API, used by both sides                         |
 | `src/worker/http`         | Routes, sessions, limits, input checks and error answers              |
 | `src/worker/sign-in.ts`   | Turns Discord's answer into an account and a session                  |
-| `src/worker/accounts.ts`  | Finds people's objects, and handles what involves more than one       |
+| `src/worker/accounts.ts`  | Finds people's objects, and lets them join and leave                  |
 | `src/worker/scheduled.ts` | The check that runs every minute                                      |
 | `src/worker/watcher`      | Everything about one person: their data, and what to show             |
-| `src/worker/members`      | Who may use the app                                                   |
+| `src/worker/members`      | Who uses the app, and whether there's room for more                   |
 | `src/worker/integrations` | The only code that knows how Discord, nxapi and Nintendo's store talk |
 | `src/worker/security`     | Encryption, session tokens and rate limit keys                        |
 
@@ -70,7 +70,7 @@ sequenceDiagram
     end
     Watcher-->>Worker: Still in use?
   end
-  Note over Worker: Removes members who stopped using the app
+  Note over Worker: Removes people who stopped using the app
 ```
 
 People are checked separately, so one person's failure doesn't touch anyone else.
@@ -101,14 +101,14 @@ If anything fails after the trade, the tokens are given back to Discord.
 
 ## State
 
-A Watcher holds one record ([record.ts](../src/worker/watcher/record.ts)). What to show is one of three shapes, so states
-that make no sense, such as a picked game without an end time, can't be written down:
+A Watcher holds one record ([record.ts](../src/worker/watcher/record.ts)). What to show depends on its `link`:
 
-| Mode     | Shows                       | Ends                                        |
-| -------- | --------------------------- | ------------------------------------------- |
-| `off`    | Nothing                     | When someone picks a game or follows        |
-| `manual` | The game picked by hand     | After 4 hours, back to the Switch if linked |
-| `auto`   | Whatever the Switch reports | When stopped                                |
+| `link`                 | On Discord                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `null`                 | Nothing, because no Switch is linked                                         |
+| with `presence: null`  | Nothing, because it's paused                                                 |
+| with a `presence`      | The game the Switch reports                                                  |
+| and a `relabel` for it | The game chosen to show instead, whenever the Switch reports that collection |
 
 The record has a version. A Watcher refuses to start on one it doesn't know, because guessing could lose someone's data.
 
@@ -121,11 +121,11 @@ The record has a version. A Watcher refuses to start on one it doesn't know, bec
 | Discord access has run out  | It's renewed, and the new tokens are saved before anything else                            |
 | Discord access was removed  | Checks stop, the page asks to sign in again, and after a week the data is deleted          |
 | The Switch loses connection | A report older than 2.5 hours no longer counts                                             |
-| Stored data can't be read   | That object refuses every call. Starting empty would let the next stranger own the account |
+| Stored data can't be read   | That object refuses every call. Starting empty would overwrite what the right key can read |
 
 ## Limits
 
-- Cloudflare's free plan allows 100,000 object requests a day. One person's checks take 1,440, so 30 members use about
+- Cloudflare's free plan allows 100,000 object requests a day. One person's checks take 1,440, so 30 people use about
   half and leave room for the pages.
 - The status can be up to a minute behind the Switch, plus however long nxapi takes to notice.
 - Discord doesn't document the call that sets the status. [Decision 3](adr/0003-poll-nxapi-and-use-headless-sessions.md)
@@ -137,4 +137,5 @@ The record has a version. A Watcher refuses to start on one it doesn't know, bec
 2. [Encrypt with a key nobody can look up](adr/0002-encrypt-with-a-key-nobody-can-look-up.md)
 3. [Poll nxapi and use Discord's headless sessions](adr/0003-poll-nxapi-and-use-headless-sessions.md)
 4. [Hono and Zod on the server, no framework in the browser](adr/0004-small-stack.md)
-5. [The first person to sign in owns the app](adr/0005-first-sign-in-owns-the-app.md)
+5. [The first person to sign in owns the app](adr/0005-first-sign-in-owns-the-app.md), replaced by 6
+6. [No owner, and only a bridge](adr/0006-no-owner-and-only-a-bridge.md)

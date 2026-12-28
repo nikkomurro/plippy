@@ -20,5 +20,5 @@ reads or writes their data, and it makes one change at a time. A second kind, `M
 ## Consequences
 
 - There are no races within an account, and accounts can't leak into each other.
-- Anything about all people at once means asking each object. Only the timer and the owner's erase do that.
+- Anything about all people at once means asking each object. Only the timer does that.
 - The app can only run on Cloudflare.

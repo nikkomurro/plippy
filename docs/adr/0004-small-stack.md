@@ -13,11 +13,11 @@ them, and mistakes there are security problems.
 
 ## Why not something else
 
-- **React or similar** would be bigger than the whole app, for three tabs and one state object.
+- **React or similar** would be bigger than the whole app, for one page and one state object.
 - **Hono's typed client** would replace the shared types, but it ties the browser's code to the server's.
 
 ## Consequences
 
 - The parts where mistakes hurt most are maintained by many people.
-- The app's JavaScript is about 5 kB compressed.
+- The app's JavaScript is about 3 kB compressed.
 - If the page grows much beyond this, a framework becomes the better choice.

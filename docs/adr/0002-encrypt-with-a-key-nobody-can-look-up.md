@@ -11,7 +11,7 @@ Each person's record is encrypted with AES-256-GCM before it's stored. The key i
 but nobody can read it back, not even the owner of the account. The object's ID is part of the encryption, so a record can't be
 moved to another person.
 
-The owner's page shows only when members joined.
+The list of who uses the app holds only the IDs of their objects, which can't be turned back into Discord IDs.
 
 ## Why not something else
 

@@ -1,5 +1,7 @@
 # 5. The first person to sign in owns the app
 
+**Replaced by [decision 6](0006-no-owner-and-only-a-bridge.md).**
+
 ## Situation
 
 Someone has to be able to close the app to new people and remove members. Anyone should be able to run their own copy, with as
